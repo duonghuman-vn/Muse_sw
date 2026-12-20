@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="discord">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rail</title>
+<style>
+:root{--bar-bg:#fdf2f5;--text:#2b1220;--muted:#6d4a5a;--border:#f0d7df;--hover:#fce7ee;
+--accent:#be185d;--accent-text:#fff;--accent-soft:#fce7ee;--chip-bg:#fdf2f5;--online:#15803d;--pane-bg:#fff7f9}
+html[data-theme="discord"]{--bar-bg:#1e1f22;--text:#f2f3f5;--muted:#c4c9ce;--border:#1e1f22;
+--hover:#35373c;--accent:#5865f2;--accent-text:#fff;--accent-soft:#3a3f5c;--chip-bg:#1e1f22;
+--online:#23a55a;--pane-bg:#313338}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bar-bg);color:var(--text);font-size:14px}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* Rail overlay 1.4.3: child webview riêng 64px mép trái, lớp trên
+   cùng che rail gốc Muse (nội dung dịch trái dưới rail này). */
+#rail{width:64px;height:100vh;display:flex;flex-direction:column;align-items:center;
+gap:8px;padding:10px 0 12px;background:var(--bar-bg);border-right:1px solid var(--border);
+overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+#rail::-webkit-scrollbar{display:none}
+#railPins,#railAccounts{display:flex;flex-direction:column;gap:8px;align-items:center;flex:0 0 auto}
+.rail-spacer{flex:1 1 auto;min-height:8px}
+.rail-sep{width:32px;height:1px;flex:0 0 1px;border-top:1px solid var(--border);margin:2px 0}
+.bar-btn{width:44px;height:44px;min-height:44px;flex:0 0 44px;border-radius:50%;display:flex;
+align-items:center;justify-content:center;font-weight:700;font-size:13px;color:var(--text);
+background:var(--chip-bg);border:1px solid var(--border);position:relative}
+.bar-btn:hover{background:var(--hover)}
+.bar-btn.open{background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent)}
+.bar-btn .dot{position:absolute;right:0;bottom:0;width:9px;height:9px;border-radius:50%;
+background:var(--online);border:2px solid var(--pane-bg)}
+#feedBtn{font-size:11px;letter-spacing:.02em}
+.bar-btn.account-btn{background:var(--accent-soft);color:var(--text)}
+.bar-btn.account-btn.open{background:var(--accent);color:var(--accent-text);
+box-shadow:inset 0 0 0 2px var(--accent)}
+.tool-btn{width:44px;height:44px;min-height:44px;border-radius:10px;display:inline-flex;
+align-items:center;justify-content:center;color:var(--muted);flex:0 0 auto}
+.tool-btn:hover{background:var(--hover);color:var(--text)}
+.tool-btn.on{background:var(--accent-soft);color:var(--text)}
+/* 1.4.6 icon clay candy: ảnh 256px bo góc trong suốt, nút 44px */
+.bar-btn.pin-clay{background:transparent;border-color:transparent;padding:0}
+.bar-btn.pin-clay.open{background:transparent;box-shadow:0 0 0 2px var(--accent)}
+.bar-btn .clay{width:44px;height:44px;display:block;border-radius:13px;object-fit:cover;pointer-events:none}
+.bar-btn .dot{z-index:2}
+.load-state{max-width:60px;text-align:center;font-size:10px;line-height:1.35;color:var(--muted)}
+</style>
+</head>
+<body>
+<nav id="rail" aria-label="Rail Space ghim và Feed">
+  <button class="bar-btn" id="feedBtn" title="Feed của Muse" aria-label="Mở Feed">Feed</button>
+  <div class="rail-sep"></div>
+  <div id="railPins" aria-label="Space ghim"></div>
+  <button class="bar-btn" id="addPinBtn" title="Ghim thêm Space" aria-label="Ghim thêm Space">＋</button>
+  <span id="loadState" class="load-state" style="display:none"></span>
+  <div class="rail-spacer"></div>
+  <button class="tool-btn" id="reloadBtn" title="Tải lại tab đang mở" aria-label="Tải lại">⟳</button>
+  <button class="tool-btn" id="splitBtn" title="Mở Space cạnh chat (split)" aria-label="Split cạnh chat">◫</button>
+  <button class="tool-btn" id="fullBtn" title="Toàn màn hình (Esc thoát)" aria-label="Toàn màn hình">⛶</button>
+  <div class="rail-sep"></div>
+  <button class="bar-btn" id="themeBtn" title="Đổi giao diện Discord / Gốc" aria-label="Đổi giao diện">◐</button>
+  <div id="railAccounts" aria-label="Chuyển account"></div>
+  <button class="bar-btn" id="addAccountBtn" title="Thêm account" aria-label="Thêm account">＋</button>
+</nav>
+<script src="rail.js"></script>
+</body>
+</html>

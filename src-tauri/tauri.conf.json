@@ -1,0 +1,57 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "app": {
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost; object-src 'none'; base-uri 'none'; frame-src 'none'; form-action 'none'; worker-src 'none'; manifest-src 'none'"
+    },
+    "windows": [],
+    "withGlobalTauri": true
+  },
+  "build": {
+    "frontendDist": "../src"
+  },
+  "bundle": {
+    "active": true,
+    "category": "Productivity",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ],
+    "longDescription": "Fork of lucaisgrowing/muse-switcher (MIT) cut down to per-account WebView2 containers, combined with Duy's Muse Desktop Shell interface: project-grouped chats, pinned Spaces, chat/Space tabs, split view, light and Discord-dark themes. Sign-in happens only on the official Muse pages; Spaces keep their own interface.",
+    "shortDescription": "Multi-account Muse shell: per-account containers, project sidebar, chat/Space tabs",
+    "targets": [
+      "nsis"
+    ],
+    "windows": {
+      "nsis": {
+        "displayLanguageSelector": false,
+        "installMode": "currentUser",
+        "languages": [
+          "English"
+        ]
+      },
+      "webviewInstallMode": {
+        "silent": true,
+        "type": "downloadBootstrapper"
+      }
+    },
+    "createUpdaterArtifacts": true
+  },
+  "identifier": "com.duy.muse.switcher-fork",
+  "mainBinaryName": "MuseSwitcherFork",
+  "productName": "Muse Switcher Fork",
+  "version": "1.4.10-fork",
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDBGNzE2RDkzMzA4MUVFNzgKUldSNDdvRXdrMjF4RDhiMWhRRUdlMTcvMWlwOUhSV0FKVE5xa0hYcXhFb2FOWDhLWXR4ZmVYa2UK",
+      "endpoints": [
+        "https://github.com/duonghuman-vn/Muse_sw/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "quiet"
+      }
+    }
+  }
+}

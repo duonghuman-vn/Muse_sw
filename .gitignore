@@ -1,0 +1,21 @@
+# Build outputs
+dist/
+src-tauri/target/
+node_modules/
+tests/selfcheck-out/
+release-assets/
+
+# Signing secrets — NEVER commit
+.signing/
+*.key
+*.key.pub
+key-password.txt
+.env
+.env.*
+
+# Logs / local state
+*.log
+cover-offset.txt
+.DS_Store
+__pycache__/
+*.pyc

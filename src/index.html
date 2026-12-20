@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="discord">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muse Switcher</title>
+<style>
+:root{
+  --bar-bg:#fdf2f5;--sidebar-bg:#ffffff;--pane-bg:#fff7f9;--panel-bg:#ffffff;
+  --text:#2b1220;--muted:#6d4a5a;--border:#f0d7df;--hover:#fce7ee;--active:#fbd3e0;
+  --accent:#be185d;--accent-text:#ffffff;--accent-soft:#fce7ee;--chip-bg:#fdf2f5;
+  --online:#15803d;--tab-accent:#be185d;--tab-active:#fff7f9;--input-bg:#ffffff;
+  --shadow:0 8px 28px rgba(190,24,93,.16);--scroll-thumb:#dfb3c2;--scroll-thumb-hover:#c9859e;
+}
+html[data-theme="discord"]{
+  --bar-bg:#1e1f22;--sidebar-bg:#2b2d31;--pane-bg:#313338;--panel-bg:#2b2d31;
+  --text:#f2f3f5;--muted:#c4c9ce;--border:#1e1f22;--hover:#35373c;--active:#404249;
+  --accent:#5865f2;--accent-text:#ffffff;--accent-soft:#3a3f5c;--chip-bg:#1e1f22;
+  --online:#23a55a;--tab-accent:#988ff5;--tab-active:#313338;--input-bg:#1e1f22;
+  --shadow:0 8px 28px rgba(0,0,0,.45);--scroll-thumb:#1a1b1e;--scroll-thumb-hover:#111214;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;background:var(--pane-bg);color:var(--text);font-size:14px}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+input{font:inherit;color:var(--text)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+*{scrollbar-width:thin;scrollbar-color:var(--scroll-thumb) transparent}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--scroll-thumb);border-radius:999px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-corner{background:transparent}
+#app{display:flex;flex-direction:row;height:100vh}
+/* 1.4.2-fork (bro chốt 2026-12-18): rail dọc MỚI của shell ở mép
+   trái thay rail gốc Muse (rail gốc bị ẩn trong tab, xem
+   chat-tags.js) — Space ghim + Feed ở trên, theme/account ở
+   cuối rail. Thanh ngang trên cùng CHỈ chứa tab (Chat ghim + Space
+   + Feed). Tab webview con dịch phải đúng bề ngang rail qua rect
+   #content nên không chồng/cắt mép. */
+.bar-btn{width:38px;height:38px;min-height:38px;flex:0 0 38px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:12px;color:var(--text);background:var(--chip-bg);border:1px solid var(--border);position:relative}
+.bar-btn:hover{background:var(--hover)}
+.bar-btn svg{width:20px;height:20px;display:block}
+.bar-btn.open{background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent)}
+.bar-btn .dot{position:absolute;right:0;bottom:0;width:9px;height:9px;border-radius:50%;background:var(--online);border:2px solid var(--pane-bg)}
+.bar-sep{width:1px;height:26px;flex:0 0 1px;border-left:1px solid var(--border);margin:0 2px}
+#rail{width:64px;flex:0 0 64px;height:100vh;display:flex;flex-direction:column;align-items:center;
+  gap:8px;padding:10px 0 12px;background:var(--bar-bg);border-right:1px solid var(--border);
+  overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+#rail::-webkit-scrollbar{display:none}
+#railPins,#railAccounts{display:flex;flex-direction:column;gap:8px;align-items:center;flex:0 0 auto}
+.rail-spacer{flex:1 1 auto;min-height:8px}
+.rail-sep{width:32px;height:1px;flex:0 0 1px;border-top:1px solid var(--border);margin:2px 0}
+#rail .bar-btn{width:44px;height:44px;min-height:44px;flex:0 0 44px;font-size:13px}
+#rail .tool-btn{width:44px;height:44px;min-height:44px}
+#feedBtn{font-size:11px;letter-spacing:.02em}
+#rail .load-state{max-width:60px;text-align:center;font-size:10px;line-height:1.35;white-space:normal;padding:0 2px}
+.bar-btn.account-btn{background:var(--accent-soft);color:var(--text)}
+.bar-btn.account-btn.open{background:var(--accent);color:var(--accent-text);box-shadow:inset 0 0 0 2px var(--accent)}
+/* main: tab Space + vùng Muse gốc */
+#main{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--pane-bg)}
+#tabbar{display:flex;align-items:flex-end;gap:6px;padding:6px 10px 0;background:var(--bar-bg);border-bottom:1px solid var(--border);min-height:52px;flex:0 0 auto}
+#tabs{display:flex;gap:6px;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;align-items:flex-end}
+#tabs::-webkit-scrollbar{display:none}
+/* 1.4.6 tab theo demo Duy duyệt 2026-12-19: bỏ nhãn SPACE, tab hẹp
+   vừa nội dung (MuseSkills ~112px, sau × ~9px), cao đều 44px,
+   viền trên active đúng 4px, bo góc trên 12px. */
+.tab{display:flex;align-items:center;gap:6px;padding:8px 5px 8px 9px;border:none;
+  border-top:4px solid transparent;flex:0 1 auto;width:fit-content;max-width:210px;min-width:0;
+  border-radius:12px 12px 0 0;background:transparent;color:var(--muted);white-space:nowrap;min-height:44px;cursor:pointer}
+.tab:not(.pinned){min-width:72px}
+.tab .title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.tab:hover{background:var(--hover);color:var(--text)}
+.tab.active{background:var(--tab-active);color:var(--text);font-weight:700;
+  border-top-color:var(--tab-accent)}
+.tab.active:hover{background:var(--tab-active)}
+.tab .x{width:18px;height:24px;flex:0 0 18px;border-radius:7px;color:var(--muted);font-size:16px;line-height:1;padding:0}
+.tab .x:hover{background:#4e5058;color:var(--text)}
+.tab.pinned{flex:0 0 auto;padding-right:9px}
+.tab .pin{font-size:11px;flex:0 0 auto}
+.tab .kind{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);flex:0 0 auto}
+.load-state{color:var(--muted);font-size:12px;white-space:nowrap;padding:0 6px;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.tool-btn{width:40px;height:40px;min-height:40px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);flex:0 0 auto}
+.tool-btn:hover{background:var(--hover);color:var(--text)}
+.tool-btn.on{background:var(--accent-soft);color:var(--text)}
+#contentWrap{flex:1;display:flex;min-height:0}
+#content{flex:1;position:relative;min-width:0;background:var(--pane-bg)}
+#content .placeholder{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;
+  color:var(--muted);text-align:center;padding:24px}
+#content .placeholder b{color:var(--text);font-size:18px}
+#splitDivider{width:1px;background:var(--border);display:none}
+body.fullscreen #tabbar{display:none}
+#menu{position:fixed;z-index:100;width:260px;max-width:calc(100vw - 16px);background:var(--panel-bg);border:1px solid var(--border);border-radius:12px;
+  box-shadow:var(--shadow);padding:6px;min-width:220px;display:none}
+#menu button{display:flex;width:100%;text-align:left;padding:9px 10px;border-radius:8px;min-height:40px;align-items:center}
+#menu button:hover{background:var(--hover)}
+#menu .sep{border-top:1px solid var(--border);margin:5px 0}
+#menu .head{padding:7px 10px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+#overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:110;display:none;align-items:center;justify-content:center;padding:16px}
+.dialog{background:var(--panel-bg);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow);
+  width:min(520px,100%);max-height:86vh;overflow-y:auto;padding:20px}
+.dialog h2{font-size:18px;margin-bottom:6px}
+.dialog p{color:var(--muted);line-height:1.55;margin-bottom:12px}
+.dialog label{display:block;font-weight:700;margin:12px 0 6px}
+.dialog input[type=text]{width:100%;min-height:44px;border:1px solid var(--border);border-radius:11px;
+  background:var(--input-bg);padding:0 12px}
+.dialog .row{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--border);font-weight:700}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);top:7px;z-index:120;width:max-content;max-width:min(340px,calc(100vw - 24px));box-sizing:border-box;text-align:center;background:var(--text);color:var(--sidebar-bg);
+  padding:8px 16px;border-radius:999px;line-height:1.45;box-shadow:var(--shadow);display:none;pointer-events:none}
+.pin-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pin-grid button{display:flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:12px;padding:9px;min-height:48px;text-align:left}
+.pin-grid button:hover{background:var(--hover)}
+/* 1.4.6 icon clay candy: ảnh 256px bo góc trong suốt, nút 44px */
+.bar-btn.pin-clay{background:transparent;border-color:transparent;padding:0}
+.bar-btn.pin-clay.open{background:transparent;box-shadow:0 0 0 2px var(--accent)}
+.bar-btn .clay{width:44px;height:44px;display:block;border-radius:13px;object-fit:cover;pointer-events:none}
+.bar-btn .dot{z-index:2}
+.space-ico{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:11px;color:#fff;flex:0 0 30px}
+</style>
+</head>
+<body>
+<div id="app">
+  <nav id="rail" aria-label="Rail Space ghim và Feed">
+    <button class="bar-btn" id="feedBtn" title="Feed của Muse" aria-label="Mở Feed">Feed</button>
+    <div class="rail-sep"></div>
+    <div id="railPins" aria-label="Space ghim"></div>
+    <button class="bar-btn" id="addPinBtn" title="Ghim thêm Space" aria-label="Ghim thêm Space">＋</button>
+    <span id="loadState" class="load-state" style="display:none">Đang tải…</span>
+    <div class="rail-spacer"></div>
+    <button class="tool-btn" id="reloadBtn" title="Tải lại tab đang mở" aria-label="Tải lại">⟳</button>
+    <button class="tool-btn" id="splitBtn" title="Mở Space cạnh chat (split)" aria-label="Split cạnh chat">◫</button>
+    <button class="tool-btn" id="fullBtn" title="Toàn màn hình (ẩn thanh tab, Esc/F11 hoặc bấm lại để thoát)" aria-label="Toàn màn hình">⛶</button>
+    <div class="rail-sep"></div>
+    <button class="bar-btn" id="themeBtn" title="Đổi giao diện Discord / Gốc" aria-label="Đổi giao diện">◐</button>
+    <div id="railAccounts" aria-label="Chuyển account"></div>
+    <button class="bar-btn" id="addAccountBtn" title="Thêm account" aria-label="Thêm account">＋</button>
+  </nav>
+  <main id="main">
+    <div id="tabbar"><div id="tabs"></div></div>
+    <div id="contentWrap">
+      <div id="content">
+        <div class="placeholder" id="placeholder">
+          <b>Muse chính thức sẽ mở ở đây</b>
+          <span>Đăng nhập chỉ trên trang chính thức của Muse.<br>Rail gốc đã ẩn — Space ghim và Feed ở rail trái mới, tag màu cạnh tên chat.</span>
+        </div>
+      </div>
+      <div id="splitDivider"></div>
+    </div>
+  </main>
+</div>
+
+<div id="menu" role="menu"></div>
+<div id="overlay"><div class="dialog" id="dialog"></div></div>
+<div id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>

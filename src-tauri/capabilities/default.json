@@ -1,0 +1,28 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "description": "Only the local shell webview may call shell commands. Remote Muse tab webviews match no capability and receive no IPC.",
+  "identifier": "default",
+  "windows": [
+    "main"
+  ],
+  "webviews": [
+    "shell",
+    "rail"
+  ],
+  "permissions": [
+    "core:default",
+    "window-state:default",
+    "allow-open-tab",
+    "allow-set-layout",
+    "allow-close-tab",
+    "allow-tab-reload",
+    "allow-tab-navigate",
+    "allow-set-fullscreen",
+    "allow-set-chat-tags",
+    "allow-set-active-account",
+    "allow-log-msg",
+    "allow-rail-action",
+    "allow-rail-state",
+    "allow-take-update-toast"
+  ]
+}
