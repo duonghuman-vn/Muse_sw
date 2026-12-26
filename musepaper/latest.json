@@ -1,9 +1,9 @@
 {
-  "versionName": "1.1.1",
-  "versionCode": 3,
-  "apkUrl": "https://raw.githubusercontent.com/duonghuman-vn/Muse_sw/main/musepaper/MusePaper-1.1.1.apk.b64",
+  "versionName": "1.2.0",
+  "versionCode": 4,
+  "apkUrl": "https://raw.githubusercontent.com/duonghuman-vn/Muse_sw/main/musepaper/MusePaper-1.2.0.apk.b64",
   "apkEncoding": "base64",
-  "sha256": "d270889eab5ba0c21702b56087483560148db811565b65fcd8a51c967d4d49ed",
+  "sha256": "58fcd4d3c365a4560699b8a03278f3571b129900b865ea345a72717f1879aed9",
   "paused": false,
-  "notes": "Bản kiểm chứng luồng tự cập nhật: header hiện số phiên bản MusePaper · 1.1.1."
+  "notes": "Sửa lỗi trắng trơn: veil tự gỡ sau 15 giây kèm nút Thử lại/Trình duyệt/Log, kiểm chứng nội dung sau khi tải, lớp ẩn không bao giờ ẩn nội dung chính, mở toàn bộ luồng đăng nhập chính thức, renderer chết tự dựng lại."
 }
