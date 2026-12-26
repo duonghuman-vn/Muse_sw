@@ -1,9 +1,9 @@
 {
-  "versionName": "1.2.0",
-  "versionCode": 4,
-  "apkUrl": "https://raw.githubusercontent.com/duonghuman-vn/Muse_sw/main/musepaper/MusePaper-1.2.0.apk.b64",
+  "versionName": "1.2.1",
+  "versionCode": 5,
+  "apkUrl": "https://raw.githubusercontent.com/duonghuman-vn/Muse_sw/main/musepaper/MusePaper-1.2.1.apk.b64",
   "apkEncoding": "base64",
-  "sha256": "58fcd4d3c365a4560699b8a03278f3571b129900b865ea345a72717f1879aed9",
+  "sha256": "0b728176c763e8b81be9f2fbe619e0e0c215cb8e6cea7ebec3d4bf1fb48b00bc",
   "paused": false,
-  "notes": "Sửa lỗi trắng trơn: veil tự gỡ sau 15 giây kèm nút Thử lại/Trình duyệt/Log, kiểm chứng nội dung sau khi tải, lớp ẩn không bao giờ ẩn nội dung chính, mở toàn bộ luồng đăng nhập chính thức, renderer chết tự dựng lại."
+  "notes": "Sửa trắng trang do luồng đăng nhập Meta chuyển qua instagram.com/aymh: mở các path auth của Instagram/Threads, đăng nhập xong tự quay về Space, log chẩn đoán che query/mã phiên dài."
 }
