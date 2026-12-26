@@ -1,0 +1,9 @@
+{
+  "versionName": "1.1.1",
+  "versionCode": 3,
+  "apkUrl": "https://raw.githubusercontent.com/duonghuman-vn/Muse_sw/main/musepaper/MusePaper-1.1.1.apk.b64",
+  "apkEncoding": "base64",
+  "sha256": "d270889eab5ba0c21702b56087483560148db811565b65fcd8a51c967d4d49ed",
+  "paused": false,
+  "notes": "Bản kiểm chứng luồng tự cập nhật: header hiện số phiên bản MusePaper · 1.1.1."
+}
